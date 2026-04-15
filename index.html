@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaudeWhatsApp — Your Home, on the Same Page</title>
+<meta name="description" content="An AI-powered home assistant that lives in your WhatsApp. Tasks, checklists, reminders — managed together, effortlessly.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:   #f5f0e8;
+    --warm:    #ede6d6;
+    --paper:   #faf7f2;
+    --ink:     #1c1a17;
+    --ink2:    #3d3a34;
+    --muted:   #8c8679;
+    --accent:  #2d6a4f;
+    --accent2: #b5451b;
+    --line:    #d4ccbc;
+    --chat-bg: #e8f5e2;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 6px 14px;
+    border-radius: 2px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 48px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .hero-left { }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 4.8rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-body {
+    font-size: 1.05rem;
+    color: var(--ink2);
+    line-height: 1.75;
+    max-width: 420px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  /* ── WAITLIST FORM ── */
+  .waitlist {
+    display: flex;
+    gap: 0;
+    max-width: 420px;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .waitlist input {
+    flex: 1;
+    padding: 14px 18px;
+    background: white;
+    border: 1px solid var(--line);
+    border-right: none;
+    border-radius: 2px 0 0 2px;
+    font-family: 'Karla', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .waitlist input:focus { border-color: var(--accent); }
+  .waitlist input::placeholder { color: var(--muted); }
+
+  .waitlist button {
+    padding: 14px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0 2px 2px 0;
+    font-family: 'Karla', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .waitlist button:hover { background: #245c43; }
+  .waitlist button:active { transform: scale(0.98); }
+
+  .form-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 0.04em;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .success-msg {
+    display: none;
+    font-size: 0.9rem;
+    color: var(--accent);
+    padding: 14px 0;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+  }
+
+  /* ── CHAT MOCKUP ── */
+  .hero-right {
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+
+  .phone-frame {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(28,26,23,0.1), 0 4px 12px rgba(28,26,23,0.06);
+    max-width: 320px;
+    margin-left: auto;
+  }
+
+  .phone-header {
+    background: var(--accent);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .phone-avatar {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .phone-header-info .name {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .phone-header-info .status {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+  }
+
+  .phone-body {
+    background: #e5ddd5;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8b89a' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 380px;
+  }
+
+  .bubble {
+    max-width: 82%;
+    padding: 9px 12px 6px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    position: relative;
+    animation: bubbleIn 0.4s ease both;
+  }
+
+  .bubble .time {
+    font-size: 10px;
+    color: rgba(0,0,0,0.4);
+    margin-top: 3px;
+    text-align: right;
+  }
+
+  .bubble.them {
+    background: white;
+    align-self: flex-start;
+    border-top-left-radius: 2px;
+    color: var(--ink);
+  }
+
+  .bubble.me {
+    background: var(--chat-bg);
+    align-self: flex-end;
+    border-top-right-radius: 2px;
+    color: var(--ink);
+  }
+
+  .bubble.bot {
+    background: white;
+    align-self: flex-start;
+    border-top-left-radius: 2px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink);
+  }
+
+  .bubble.bot .bot-label {
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Staggered bubble animations */
+  .bubble:nth-child(1) { animation-delay: 0.6s; }
+  .bubble:nth-child(2) { animation-delay: 1.0s; }
+  .bubble:nth-child(3) { animation-delay: 1.4s; }
+  .bubble:nth-child(4) { animation-delay: 1.8s; }
+  .bubble:nth-child(5) { animation-delay: 2.2s; }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 48px;
+    border: none;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── FEATURES ── */
+  .features {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 48px;
+  }
+
+  .features-header {
+    display: flex;
+    align-items: baseline;
+    gap: 32px;
+    margin-bottom: 60px;
+  }
+
+  .features-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 300;
+  }
+
+  .features-header h2 em { font-style: italic; color: var(--accent2); }
+
+  .features-tagline {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .feature {
+    background: var(--paper);
+    padding: 36px 32px;
+    transition: background 0.2s;
+  }
+
+  .feature:hover { background: var(--warm); }
+
+  .feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .feature h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .feature p {
+    font-size: 0.85rem;
+    color: var(--ink2);
+    line-height: 1.7;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how {
+    background: var(--warm);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .how-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .how h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    font-weight: 300;
+    line-height: 1.2;
+    position: sticky;
+    top: 40px;
+  }
+
+  .how h2 em { font-style: italic; color: var(--accent); }
+
+  .how-steps { display: flex; flex-direction: column; gap: 0; }
+
+  .how-step {
+    display: flex;
+    gap: 28px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .how-step:last-child { border-bottom: none; }
+
+  .how-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--line);
+    flex-shrink: 0;
+    width: 48px;
+    line-height: 1;
+  }
+
+  .how-step h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .how-step p {
+    font-size: 0.85rem;
+    color: var(--ink2);
+    line-height: 1.7;
+  }
+
+  /* ── OPEN SOURCE STRIP ── */
+  .oss-strip {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .oss-strip h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+  }
+
+  .oss-strip h3 em { font-style: italic; color: var(--accent); }
+
+  .oss-strip p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 8px;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .gh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    font-family: 'Karla', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .gh-btn:hover { background: var(--ink); color: white; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  footer .logo { font-size: 1rem; }
+
+  footer p {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: scale(0.92) translateY(6px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .hero { grid-template-columns: 1fr; gap: 48px; padding: 60px 24px 48px; }
+    .phone-frame { max-width: 100%; margin: 0; }
+    .features { padding: 48px 24px; }
+    .features-header { flex-direction: column; gap: 12px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .how-inner { grid-template-columns: 1fr; gap: 40px; padding: 48px 24px; }
+    .how h2 { position: static; }
+    .oss-strip { flex-direction: column; align-items: flex-start; padding: 40px 24px; }
+    footer { flex-direction: column; gap: 16px; padding: 24px; text-align: center; }
+    footer p { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">Claude<span>WhatsApp</span></a>
+  <div class="nav-tag">Coming Soon</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="eyebrow">AI-powered home management</div>
+    <h1>Your home,<br><em>finally</em><br>on the same page.</h1>
+    <p class="hero-body">
+      Tasks, checklists, reminders, and home memory — managed together through the chat app you already use every day. No new apps. No nagging. Just your home, running smoothly.
+    </p>
+
+    <div class="waitlist">
+      <input type="email" id="email-input" placeholder="your@email.com" autocomplete="email">
+      <button onclick="handleSignup()">Join Waitlist</button>
+    </div>
+    <div class="success-msg" id="success-msg">
+      ✦ You're on the list — we'll be in touch.
+    </div>
+    <p class="form-note" id="form-note">No spam. Early access notification only.</p>
+  </div>
+
+  <div class="hero-right">
+    <div class="phone-frame">
+      <div class="phone-header">
+        <div class="phone-avatar">🏠</div>
+        <div class="phone-header-info">
+          <div class="name">Home Hub</div>
+          <div class="status">You, Sarah, HomeBot</div>
+        </div>
+      </div>
+      <div class="phone-body">
+        <div class="bubble them">
+          Can you remind us to call the plumber tomorrow? The kitchen tap is leaking again.
+          <div class="time">09:14</div>
+        </div>
+        <div class="bubble bot">
+          <div class="bot-label">HomeBot</div>
+          Added ✓ <strong>Call plumber — kitchen tap</strong>. I'll remind both of you at 9am tomorrow. This is the 3rd time this year — want me to log it in your home history?
+          <div class="time">09:14</div>
+        </div>
+        <div class="bubble me">
+          Yes please. Also show me the weekly checklist.
+          <div class="time">09:15</div>
+        </div>
+        <div class="bubble bot">
+          <div class="bot-label">HomeBot</div>
+          📋 <strong>This week</strong><br>
+          ☑️ Vacuum &amp; mop<br>
+          ☑️ Grocery run<br>
+          ⬜ Change bed sheets<br>
+          ⬜ Water the plants<br>
+          ⬜ Pay electricity bill
+          <div class="time">09:15</div>
+        </div>
+        <div class="bubble them">
+          I'll do the sheets tonight 🙂
+          <div class="time">09:16</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-header">
+    <h2>Built for<br><em>real</em> homes.</h2>
+    <p class="features-tagline">Not another productivity app. A quiet assistant that handles the mental load your home creates every day.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature">
+      <span class="feature-icon">💬</span>
+      <h3>Lives in WhatsApp</h3>
+      <p>No app to download, no new habit to form. Just message your Home Hub like you already message each other.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🧠</span>
+      <h3>Home Memory</h3>
+      <p>Remembers when the boiler was last serviced, what paint colour is in the bedroom, and which contractor you used last summer.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">✅</span>
+      <h3>Shared Task Lists</h3>
+      <p>Add, assign, and complete tasks by just saying so. Both partners see everything, nobody drops the ball.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔔</span>
+      <h3>Proactive Nudges</h3>
+      <p>Reminds you to change the air filter before it's a problem. Notices patterns. Speaks up before you have to ask.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🛒</span>
+      <h3>Smart Groceries</h3>
+      <p>Learns your household rhythm. Knows you buy olive oil every three weeks. Adds it to the list before you run out.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔒</span>
+      <h3>Fully Private</h3>
+      <p>Self-hostable on your own machine. Your home data stays in your home. No cloud surveillance, no ads, no data selling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <div>
+      <h2>How it<br><em>works.</em></h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">01</div>
+        <div>
+          <h4>Set up once on your Mac or home server</h4>
+          <p>A lightweight script runs quietly in the background. Connects to WhatsApp Web — no business account or API needed for personal use. Takes about 10 minutes to get running.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">02</div>
+        <div>
+          <h4>Create a private WhatsApp group</h4>
+          <p>Add yourself, your partner, and the HomeBot number. That's your private home channel. Everything stays between the people in that group.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">03</div>
+        <div>
+          <h4>Just talk to it naturally</h4>
+          <p>No commands to memorise. Say "remind us to defrost the freezer this weekend" or "what's left on the weekly checklist" and HomeBot understands.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">04</div>
+        <div>
+          <h4>Access from anywhere via Tailscale</h4>
+          <p>Your home hub stays online even when you're away. Add tasks from the airport, check what needs doing while you're at the shops — your home is always reachable.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE STRIP -->
+<hr class="section-divider">
+<div class="oss-strip">
+  <div>
+    <h3>Open source,<br><em>forever free</em> to self-host.</h3>
+    <p>The full code is available on GitHub. Run it yourself, modify it, make it yours. A managed hosted version is coming for those who'd rather not tinker.</p>
+  </div>
+  <a class="gh-btn" href="https://github.com" target="_blank">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+    View on GitHub
+  </a>
+</div>
+<hr class="section-divider">
+
+<!-- FOOTER -->
+<footer>
+  <a class="logo" href="#">Claude<span>WhatsApp</span></a>
+  <p>
+    An independent open source project.<br>
+    Not affiliated with Anthropic or Meta.
+  </p>
+</footer>
+
+<script>
+  function handleSignup() {
+    const input = document.getElementById('email-input');
+    const success = document.getElementById('success-msg');
+    const note = document.getElementById('form-note');
+    const email = input.value.trim();
+
+    if (!email || !email.includes('@')) {
+      input.style.borderColor = '#b5451b';
+      input.focus();
+      return;
+    }
+
+    // In production: replace this with a fetch() to your email collection endpoint
+    // e.g. Mailchimp, Buttondown, Resend, or your own backend
+    console.log('Waitlist signup:', email);
+
+    input.closest('.waitlist').style.display = 'none';
+    note.style.display = 'none';
+    success.style.display = 'block';
+  }
+
+  document.getElementById('email-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleSignup();
+    this.style.borderColor = '';
+  });
+</script>
+
+</body>
+</html>

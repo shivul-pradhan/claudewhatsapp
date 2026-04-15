@@ -1,0 +1,21 @@
+{
+  "title": "Grocery Essentials",
+  "items": [
+    { "label": "Milk", "done": false },
+    { "label": "Eggs", "done": false },
+    { "label": "Bread", "done": false },
+    { "label": "Butter", "done": false },
+    { "label": "Olive oil", "done": false },
+    { "label": "Onions & garlic", "done": false },
+    { "label": "Tomatoes", "done": false },
+    { "label": "Leafy greens / salad", "done": false },
+    { "label": "Fruit (seasonal)", "done": false },
+    { "label": "Chicken / protein", "done": false },
+    { "label": "Pasta or rice", "done": false },
+    { "label": "Cheese", "done": false },
+    { "label": "Yoghurt", "done": false },
+    { "label": "Coffee / tea", "done": false },
+    { "label": "Toilet paper", "done": false },
+    { "label": "Dish soap & sponges", "done": false }
+  ]
+}

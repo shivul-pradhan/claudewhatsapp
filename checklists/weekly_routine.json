@@ -1,0 +1,14 @@
+{
+  "title": "Weekly Home Routine",
+  "items": [
+    { "label": "Vacuum living room & bedrooms", "owner": null, "done": false },
+    { "label": "Mop kitchen & bathroom floors", "owner": null, "done": false },
+    { "label": "Clean bathroom sink & toilet", "owner": null, "done": false },
+    { "label": "Take out all rubbish", "owner": null, "done": false },
+    { "label": "Wipe down kitchen counters", "owner": null, "done": false },
+    { "label": "Do laundry", "owner": null, "done": false },
+    { "label": "Change bed sheets", "owner": null, "done": false },
+    { "label": "Water the plants", "owner": null, "done": false },
+    { "label": "Grocery run", "owner": null, "done": false }
+  ]
+}

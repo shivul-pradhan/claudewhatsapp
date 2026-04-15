@@ -1,0 +1,14 @@
+{
+  "title": "Monthly Home Maintenance",
+  "items": [
+    { "label": "Check & replace air filters", "owner": null, "done": false },
+    { "label": "Test smoke & CO detectors", "owner": null, "done": false },
+    { "label": "Clean fridge coils & seals", "owner": null, "done": false },
+    { "label": "Descale kettle & coffee machine", "owner": null, "done": false },
+    { "label": "Check for leaky taps or pipes", "owner": null, "done": false },
+    { "label": "Wipe down all light switches & sockets", "owner": null, "done": false },
+    { "label": "Deep clean oven", "owner": null, "done": false },
+    { "label": "Review monthly budget", "owner": null, "done": false },
+    { "label": "Back up important files (SSD)", "owner": null, "done": false }
+  ]
+}
